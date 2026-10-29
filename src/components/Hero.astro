@@ -32,50 +32,44 @@ import { site, techStack } from '@/data/site';
       data-delay="150"
       class="mt-8 max-w-[60ch] text-lg leading-normal text-pretty text-fg-2 md:mt-10 md:text-xl lg:mt-11 lg:text-2xl"
     >
-      I build <span class="text-ink">production interfaces</span> for the web — turning real
-      product needs into <span class="text-ink">fast, accessible experiences</span>, while <span
-        class="text-ink">open-sourcing my own work</span
-      > on the side. Focused on <span class="text-ink">performance, accessibility</span>,
-      and code that stays calm to maintain.
+      I build <span class="text-ink">production interfaces</span> for the web — turning
+      real product needs into <span class="text-ink">fast, accessible experiences</span>,
+      while <span class="text-ink">open-sourcing my own work</span> on the side. Focused
+      on <span class="text-ink">performance, accessibility</span>, and code that stays
+      calm to maintain.
     </p>
 
-    {
-      site.available && (
-        <div data-reveal data-delay="220" class="mt-7 md:mt-9 lg:mt-10">
-          <span class="inline-flex items-center gap-3">
-            <span class="size-2 bg-accent shadow-accent-ring" />
-            <span class="font-mono text-sm tracking-wider text-fg-3">
-              Open to interesting problems
-            </span>
+    {site.available && (
+      <div data-reveal data-delay="220" class="mt-7 md:mt-9 lg:mt-10">
+        <span class="inline-flex items-center gap-3">
+          <span class="size-2 bg-accent shadow-accent-ring" />
+          <span class="font-mono text-sm tracking-wider text-fg-3">
+            Open to interesting problems
           </span>
-        </div>
-      )
-    }
+        </span>
+      </div>
+    )}
 
     <!-- Tech stack -->
     <div data-reveal data-delay="120" class="mt-16 md:mt-20 lg:mt-24">
-      <div
-        class="mb-6 font-mono text-xs font-medium tracking-label text-fg-5 uppercase md:mb-7 lg:mb-8"
-      >
+      <div class="mb-6 font-mono text-xs font-medium tracking-label text-fg-5 uppercase md:mb-7 lg:mb-8">
         Tech Stack
       </div>
       <div class="grid grid-cols-[repeat(auto-fit,minmax(11.25rem,1fr))] gap-10">
-        {
-          techStack.map((group) => (
-            <div>
-              <div class="mb-4 font-mono text-xs font-medium tracking-label text-fg-5 uppercase">
-                {group.label}
-              </div>
-              <div class="flex flex-col gap-3">
-                {group.items.map((item) => (
-                  <span class="w-fit text-lg text-fg-1 transition-colors duration-200 hover:text-accent md:text-xl">
-                    {item}
-                  </span>
-                ))}
-              </div>
+        {techStack.map((group) => (
+          <div>
+            <div class="mb-4 font-mono text-xs font-medium tracking-label text-fg-5 uppercase">
+              {group.label}
             </div>
-          ))
-        }
+            <div class="flex flex-col gap-3">
+              {group.items.map((item) => (
+                <span class="w-fit text-lg text-fg-1 transition-colors duration-200 hover:text-accent md:text-xl">
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   </div>
