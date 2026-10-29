@@ -1,0 +1,32 @@
+<!--
+  Decorative 3D desk scene. On large screens it sits behind the hero text and bleeds to
+  the right edge of the viewport; on smaller ones it follows the bio. A static poster
+  image shows first; on large screens (and when motion is allowed) the live three.js
+  scene loads once the page is idle and cross-fades in over it.
+-->
+<div
+  aria-hidden="true"
+  class="pointer-events-none relative mt-12 aspect-4/3 w-full mask-b-from-85% md:mt-16 lg:absolute lg:top-0 lg:right-[calc((100%-100vw)/2)] lg:-z-10 lg:mt-0 lg:w-[58vw] lg:mask-l-from-45%"
+  data-hero-scene
+>
+  <img
+    src="/images/hero-scene-960.webp"
+    srcset="/images/hero-scene-960.webp 960w, /images/hero-scene-1920.webp 1920w"
+    sizes="(min-width: 64rem) 58vw, 100vw"
+    alt=""
+    width="960"
+    height="720"
+    decoding="async"
+    class="absolute inset-0 size-full"
+  />
+  <canvas
+    class="absolute inset-0 size-full opacity-0 transition-opacity duration-500"
+    data-scene-canvas
+  ></canvas>
+</div>
+
+<script>
+  import { mountHeroScene } from '@/scripts/hero-scene';
+
+  mountHeroScene();
+</script>
