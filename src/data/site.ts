@@ -2,6 +2,7 @@ export const site = {
   name: 'Aycan Öğüt',
   role: 'Frontend Developer',
   company: '90pixel',
+  location: 'İzmir, Türkiye',
   email: 'info@aycan.dev',
   url: 'https://www.aycan.dev',
   title: 'Aycan Öğüt — Frontend Developer',

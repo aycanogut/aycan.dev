@@ -1,0 +1,41 @@
+<!--
+  Decorative 3D desk scene. On large screens it sits behind the hero text and bleeds to
+  the right edge of the viewport: a static poster image shows first and (when motion is
+  allowed) the live three.js scene loads once the page is idle and cross-fades in over it.
+  On smaller screens a taller poster fills the screen and sticks there while the text
+  scrolls over it; hero-scene.ts moves in on the desk (58% across the image) meanwhile.
+  On short upright screens it sits lower, so the name stays clear of what hangs on the wall.
+  The clip-path trims the image and canvas so nothing is drawn at the very edge of the
+  fade masks, where browsers can leave a faint hairline.
+-->
+<div
+  aria-hidden="true"
+  class="pointer-events-none sticky top-0 -z-10 col-start-1 row-start-1 h-lvh overflow-clip mask-t-from-65% mask-t-to-88% mask-b-from-72% mask-b-to-95% max-lg:opacity-(--scene-opacity) lg:absolute lg:right-[calc((100%-100vw)/2)] lg:aspect-4/3 lg:h-auto lg:w-[58vw] lg:mask-t-from-80% lg:mask-t-to-98% lg:mask-b-from-80% lg:mask-b-to-98% lg:mask-l-from-35% lg:mask-l-to-85% lg:*:[clip-path:inset(0.25rem_0_0.25rem_0.25rem)] xl:mask-l-from-45% xl:mask-l-to-95%"
+  data-hero-scene
+>
+  <picture>
+    <source
+      media="(min-width: 64rem)"
+      srcset="/images/hero-scene-960.webp 960w, /images/hero-scene-1920.webp 1920w"
+      sizes="58vw"
+    />
+    <img
+      src="/images/hero-scene-mobile-1080.webp"
+      srcset="/images/hero-scene-mobile-1080.webp 1080w, /images/hero-scene-mobile-2160.webp 2160w"
+      sizes="max(82vh, 120vw)"
+      alt=""
+      decoding="async"
+      class="absolute top-[54%] left-1/2 size-[max(82lvh,120vw)] max-w-none origin-[58%_50%] -translate-x-[58%] -translate-y-1/2 max-lg:scale-(--scene-zoom) max-lg:mask-t-from-80% max-lg:mask-t-to-98% max-lg:portrait:top-[max(54%,14rem+27lvh)] lg:inset-0 lg:size-full lg:translate-none"
+    />
+  </picture>
+  <canvas
+    class="absolute inset-0 size-full opacity-0 transition-opacity duration-500"
+    data-scene-canvas
+  ></canvas>
+</div>
+
+<script>
+  import { mountHeroScene } from '@/scripts/hero-scene';
+
+  mountHeroScene();
+</script>
