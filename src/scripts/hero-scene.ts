@@ -5,6 +5,9 @@
  * separate chunk) is only started on large screens, when the visitor hasn't asked for
  * reduced motion and WebGL works — and only once the page is idle, so it never competes
  * with the content loading. It renders only while the hero is on screen.
+ *
+ * On smaller screens the poster fills the screen and stays put while the hero's text
+ * scrolls over it, and scrolling moves in on the desk.
  */
 import type { DeskScene } from './scene';
 
@@ -12,19 +15,49 @@ const LARGE_SCREEN = '(min-width: 64rem)';
 /** The scene fades out over the last third of the hero's scroll range. */
 const FADE_START = 2 / 3;
 
+/** The move towards the desk on smaller screens; `from` and `to` are scroll progress. */
+const ZOOM = { from: 0, to: 0.8, scale: 2 };
+/** The room then darkens, so the bio is easy to read on top of it. */
+const DIM = { from: 0.12, to: 0.5, opacity: 0.2 };
+
 export function mountHeroScene() {
   const host = document.querySelector<HTMLElement>('[data-hero-scene]');
   const canvas = host?.querySelector<HTMLCanvasElement>('[data-scene-canvas]');
   if (!host || !canvas) return;
 
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  enterRoomOnScroll(host, reduceMotion);
+
   const allowed =
-    window.matchMedia(LARGE_SCREEN).matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-    supportsWebGL();
+    window.matchMedia(LARGE_SCREEN).matches && !reduceMotion && supportsWebGL();
   if (!allowed) return;
 
   whenIdle(() => start(host, canvas).catch(() => canvas.remove()));
 }
+
+/** Sets the zoom and opacity that HeroScene's classes use below the large breakpoint. */
+function enterRoomOnScroll(host: HTMLElement, reduceMotion: boolean) {
+  const track = host.parentElement ?? host;
+
+  const update = () => {
+    const distance = track.offsetHeight - host.offsetHeight;
+    const progress = distance > 0 ? -track.getBoundingClientRect().top / distance : 0;
+    const zoom = easeInOut(phase(progress, ZOOM.from, ZOOM.to));
+    const dim = phase(progress, DIM.from, DIM.to);
+    if (!reduceMotion)
+      host.style.setProperty('--scene-zoom', String(1 + (ZOOM.scale - 1) * zoom));
+    host.style.setProperty('--scene-opacity', String(1 - (1 - DIM.opacity) * dim));
+  };
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+}
+
+/** How far `progress` is between `from` and `to`, 0…1. */
+const phase = (progress: number, from: number, to: number) =>
+  Math.min(1, Math.max(0, (progress - from) / (to - from)));
+
+const easeInOut = (t: number) => t * t * (3 - 2 * t);
 
 async function start(host: HTMLElement, canvas: HTMLCanvasElement) {
   const { createDeskScene } = await import('./scene');
@@ -48,14 +81,25 @@ async function start(host: HTMLElement, canvas: HTMLCanvasElement) {
       (event.clientX / window.innerWidth) * 2 - 1,
       -(event.clientY / window.innerHeight) * 2 + 1,
     );
+    // The canvas sits behind the page and ignores the pointer, so the page shows the
+    // hand cursor while it's over the cat.
+    const overCat = scene.pointerAt(event.clientX, event.clientY);
+    document.body.classList.toggle('cursor-pointer', overCat);
+  });
+  document.documentElement.addEventListener('pointerleave', () => scene.pointerAt(null));
+  window.addEventListener('click', (event) => {
+    // Links and buttons over the scene keep their own clicks.
+    if ((event.target as Element).closest('a, button, input, textarea, select, label'))
+      return;
+    scene.clickAt(event.clientX, event.clientY);
   });
 
   const updateScroll = () => {
     const progress = scrollProgress(hero);
     scene.setScroll(progress);
-    const fade = Math.min(1, Math.max(0, (progress - FADE_START) / (1 - FADE_START)));
-    // A genuinely dynamic runtime value, so set inline.
-    host.style.opacity = String(1 - fade);
+    // Below the large breakpoint (a rotated tablet) `enterRoomOnScroll` sets the opacity.
+    const isLarge = window.matchMedia(LARGE_SCREEN).matches;
+    host.style.opacity = isLarge ? String(1 - phase(progress, FADE_START, 1)) : '';
   };
   updateScroll();
   window.addEventListener('scroll', updateScroll, { passive: true });

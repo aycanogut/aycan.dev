@@ -19,8 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "deps:check": "npx npm-check-updates",
-    "deps:update": "npx npm-check-updates -u && pnpm install",
-    "bake": "node scripts/bake/index.ts"
+    "deps:update": "npx npm-check-updates -u && pnpm install"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",

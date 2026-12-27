@@ -3,18 +3,17 @@ import { site } from '@/data/site';
 import HeroScene from '@/components/HeroScene.astro';
 ---
 
-<section
-  id="about"
-  class="px-5 pt-28 pb-18 sm:px-8 md:pt-36 md:pb-24 lg:px-16 lg:pt-40 lg:pb-28"
->
-  <div class="relative isolate mx-auto w-full max-w-site">
+<section id="about" class="lg:px-16 lg:pt-40 lg:pb-28">
+  <div class="relative isolate mx-auto grid w-full max-w-site lg:block">
     <!-- Intro: on large screens at least as tall as the 3D scene beside it
-         (HeroScene is 58vw wide at 4:3 → 43.5vw tall), so the next section starts below it -->
-    <div class="lg:min-h-[43.5vw]">
+         (HeroScene is 58vw wide at 4:3 → 43.5vw tall), so the next section starts below it,
+         with the text centred along the scene's height. On smaller ones it scrolls over the
+         scene: the name on the first screen, then the bio once the scene has moved in -->
+    <div class="col-start-1 row-start-1 px-5 pt-24 pb-[35svh] sm:px-8 lg:flex lg:min-h-[43.5vw] lg:flex-col lg:justify-center lg:p-0">
       <!-- Eyebrow -->
       <div data-reveal class="flex items-center gap-3">
         <span class="inline-block size-2 bg-accent"></span>
-        <span class="font-mono text-sm font-medium tracking-label text-fg-3 uppercase">
+        <span class="font-mono text-sm font-medium tracking-widest text-fg-1 min-[24rem]:tracking-label lg:text-fg-3 uppercase">
           {site.role} @{site.company}
         </span>
         <span class="blink h-[1.05em] w-[0.5em] align-[-0.12em]"></span>
@@ -25,23 +24,23 @@ import HeroScene from '@/components/HeroScene.astro';
         data-reveal
         data-decode
         data-delay="60"
-        class="mt-6 font-display text-5xl leading-none text-ink uppercase sm:text-7xl md:mt-7 md:text-8xl lg:mt-8 lg:text-9xl"
+        class="mt-4 font-display text-6xl leading-none text-ink uppercase min-[22.5rem]:text-7xl md:mt-7 md:text-8xl lg:mt-8 xl:text-9xl"
       >
         {site.name}
       </h1>
 
-      <!-- Bio -->
+      <!-- Bio. Not reformatted: a line break next to a tag drops the space there. -->
+      <!-- prettier-ignore -->
       <p
         data-reveal
         data-delay="150"
-        class="mt-8 max-w-[60ch] text-lg leading-normal text-pretty text-fg-2 md:mt-10 md:text-xl lg:mt-11 lg:max-w-xl lg:text-2xl"
+        class="mt-[92svh] max-w-[60ch] text-xl leading-normal text-pretty text-fg-2 md:text-2xl lg:mt-11 lg:max-w-lg xl:max-w-xl"
       >
         I build <span class="text-ink">production interfaces</span> for the web — turning
-        real product needs into
-        <span class="text-ink">fast, accessible experiences</span>, while
-        <span class="text-ink">open-sourcing my own work</span> on the side. Focused on
-        <span class="text-ink">performance, accessibility</span>, and code that stays calm
-        to maintain.
+        real product needs into <span class="text-ink">fast, accessible experiences</span>,
+        while <span class="text-ink">open-sourcing my own work</span> on the side. Focused
+        on <span class="text-ink">performance, accessibility</span>, and code that stays
+        calm to maintain.
       </p>
 
       {site.available && (

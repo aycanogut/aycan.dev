@@ -36,7 +36,7 @@ pnpm preview       # serve the production build
 
 ```
 src/
-  components/   Header · Hero · Projects · Contact · Analytics
+  components/   Header · Hero · HeroScene · Projects · ProjectRow · TechStack · Contact · Analytics
   data/         site.ts · projects.ts
   layouts/      Layout.astro (head, SEO, OG, GA)
   pages/        index.astro · 404.astro
@@ -45,3 +45,9 @@ src/
 public/         favicon.svg · favicon.ico · favicon-96x96.png · apple-touch-icon.png
                 site.webmanifest · web-app-manifest-{192,512}.png · og.png · robots.txt
 ```
+
+## Credits
+
+The cat in the hero scene is a modified version of
+[Somali Cat Animated ver 1.2](https://sketchfab.com/3d-models/somali-cat-animated-ver-12-e185c3fd92b64c32b4515a32b29252fc)
+by DreamNoms, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

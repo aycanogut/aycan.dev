@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import type { AstroIntegration } from 'astro';
 
 const POSTER_DIR = 'public/images';
-const POSTER_NAME = /^hero-scene-\d+\.webp$/;
+const POSTER_NAME = /^hero-scene(-mobile)?-\d+\.webp$/;
 
 /**
  * Dev-only tools for the hero 3D scene. Adds the `/dev/scene` page (never part of the
