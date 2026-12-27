@@ -2,26 +2,18 @@
 import { techStack } from '@/data/site';
 ---
 
-<section class="border-t border-line-soft bg-bg-alt py-18 dot-grid md:py-24 lg:py-28">
-  <div data-reveal class="mx-auto max-w-site px-5 sm:px-8 lg:px-16">
-    <h2 class="mb-6 font-mono text-xs font-medium tracking-label text-fg-5 uppercase md:mb-7 lg:mb-8">
+<section class="border-t border-line-soft bg-bg-alt py-12 dot-grid md:py-16">
+  <div class="mx-auto max-w-site px-5 sm:px-8 lg:px-16">
+    <h2 class="mb-6 font-mono text-xs font-medium tracking-label text-fg-3 uppercase md:mb-8">
       Tech Stack
     </h2>
-    <div class="grid grid-cols-[repeat(auto-fit,minmax(11.25rem,1fr))] gap-10">
+    <dl class="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
       {techStack.map((group) => (
         <div>
-          <div class="mb-4 font-mono text-xs font-medium tracking-label text-fg-5 uppercase">
-            {group.label}
-          </div>
-          <div class="flex flex-col gap-3">
-            {group.items.map((item) => (
-              <span class="w-fit text-lg text-fg-1 transition-colors duration-200 hover:text-accent md:text-xl">
-                {item}
-              </span>
-            ))}
-          </div>
+          <dt class="font-mono text-xs tracking-wide text-fg-5">{group.label}</dt>
+          <dd class="mt-2 text-base text-fg-1">{group.items.join(', ')}</dd>
         </div>
       ))}
-    </div>
+    </dl>
   </div>
 </section>

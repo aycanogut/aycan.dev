@@ -1,0 +1,73 @@
+---
+import type { Project } from '@/data/projects';
+
+interface Props {
+  project: Project;
+  /** Two-digit position in its list, e.g. "01". */
+  number: string;
+}
+
+const { project, number } = Astro.props;
+const { title, description, stack, url, note } = project;
+
+const host = url && new URL(url).host.replace(/^www\./, '');
+---
+
+<li
+  class:list={[
+    'relative grid items-baseline gap-x-5 border-b border-line py-8 sm:grid-cols-[2.125rem_1fr_auto] sm:px-1.5 lg:py-9',
+    // Only rows with a link react to the pointer, so the others don't look clickable.
+    url && 'group transition-colors duration-200 hover:bg-bg-hover',
+  ]}
+>
+  <span
+    aria-hidden="true"
+    class="relative hidden font-mono text-sm tracking-wide text-fg-5 transition-colors duration-200 group-hover:text-accent sm:block"
+  >
+    <span class="absolute top-[0.2em] -left-3 size-1.5 -translate-x-1 bg-accent opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"></span>
+    {number}
+  </span>
+
+  <div class="min-w-0">
+    <h4 class="text-2xl leading-tight tracking-tight text-ink lg:text-3xl">
+      {url ? (
+        // The link's ::after covers the row, so all of it is clickable.
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="no-underline outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+        >
+          {title}
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      ) : (
+        title
+      )}
+    </h4>
+    <p class="mt-3 max-w-[60ch] text-base text-pretty text-fg-2 md:text-lg">
+      {description}
+    </p>
+    <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs tracking-wide text-fg-5">
+      {stack.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  </div>
+
+  <span class="mt-5 font-mono text-sm whitespace-nowrap text-fg-3 sm:mt-0 sm:text-xs">
+    {url ? (
+      <span class="inline-flex items-center gap-1.5">
+        {host}
+        <span
+          aria-hidden="true"
+          class="text-sm transition-transform duration-200 group-hover:translate-x-0.5"
+        >
+          ↗
+        </span>
+      </span>
+    ) : (
+      <span class="text-fg-5">{note}</span>
+    )}
+  </span>
+</li>

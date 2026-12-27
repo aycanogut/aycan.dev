@@ -2,18 +2,18 @@
 import Layout from '@/layouts/Layout.astro';
 import Header from '@/components/Header.astro';
 import Hero from '@/components/Hero.astro';
-import TechStack from '@/components/TechStack.astro';
 import Projects from '@/components/Projects.astro';
+import TechStack from '@/components/TechStack.astro';
 import Contact from '@/components/Contact.astro';
 ---
 
 <Layout>
-  <div id="top" class="relative w-full overflow-x-hidden">
+  <div id="top" class="relative w-full overflow-x-clip">
     <Header />
     <main id="main">
       <Hero />
-      <TechStack />
       <Projects />
+      <TechStack />
       <Contact />
     </main>
   </div>
