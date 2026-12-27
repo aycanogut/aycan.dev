@@ -29,11 +29,11 @@
   --color-bg-hover: rgba(236, 234, 227, 0.035);
   --color-dot: rgba(236, 234, 227, 0.05);
 
-  /* Accent */
-  --color-accent: #e8e6e1;
+  /* Accent: the warm lamp light of the hero room */
+  --color-accent: #f5a94f;
 
   /* Focus ring shadow on the accent dot (was a raw rgba in markup) */
-  --shadow-accent-ring: 0 0 0 0.25rem rgba(232, 230, 225, 0.12);
+  --shadow-accent-ring: 0 0 0 0.25rem rgba(245, 169, 79, 0.16);
 
   /* Type families */
   --font-display: 'Anton', system-ui, sans-serif;
@@ -116,6 +116,14 @@ body {
 .js [data-reveal].is-revealed {
   opacity: 1;
   transform: none;
+}
+
+/* Pointing at a linked project dims the others. Only where there is a real pointer:
+   after a tap, touch screens keep :hover on the tapped row. */
+@media (hover: hover) {
+  .project-list:has(a:hover) > li:not(:hover) {
+    opacity: 0.45;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -36,7 +36,7 @@ const groups = [
           <span class="font-mono text-xs tracking-wide text-fg-5">{group.caption}</span>
         </div>
 
-        <ul class="border-t border-line">
+        <ul class="project-list border-t border-line">
           {group.items.map((project, i) => (
             <ProjectRow project={project} number={String(i + 1).padStart(2, '0')} />
           ))}

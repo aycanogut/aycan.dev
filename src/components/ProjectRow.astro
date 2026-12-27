@@ -15,9 +15,9 @@ const host = url && new URL(url).host.replace(/^www\./, '');
 
 <li
   class:list={[
-    'relative grid items-baseline gap-x-5 border-b border-line py-8 sm:grid-cols-[2.125rem_1fr_auto] sm:px-1.5 lg:py-9',
+    'relative grid items-baseline gap-x-5 border-b border-line py-8 transition-[background-color,opacity] duration-200 sm:grid-cols-[2.125rem_1fr_auto] sm:px-1.5 lg:py-9',
     // Only rows with a link react to the pointer, so the others don't look clickable.
-    url && 'group transition-colors duration-200 hover:bg-bg-hover',
+    url && 'group hover:bg-bg-hover active:bg-bg-hover',
   ]}
 >
   <span
@@ -61,7 +61,7 @@ const host = url && new URL(url).host.replace(/^www\./, '');
         {host}
         <span
           aria-hidden="true"
-          class="text-sm transition-transform duration-200 group-hover:translate-x-0.5"
+          class="text-sm transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent group-active:translate-x-0.5 group-active:-translate-y-0.5 group-active:text-accent motion-reduce:transition-none"
         >
           ↗
         </span>

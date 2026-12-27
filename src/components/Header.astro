@@ -16,15 +16,27 @@ const nav = [
     >
       {site.name}
     </a>
-    <nav class="flex items-center gap-5 sm:gap-7">
+    <nav data-section-nav class="relative flex items-center gap-5 sm:gap-7">
       {nav.map((item) => (
         <a
           href={item.href}
-          class="rounded-xs font-sans text-sm font-medium text-fg-3 no-underline transition-colors duration-200 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+          class="rounded-xs font-sans text-sm font-medium text-fg-3 no-underline transition-colors duration-200 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent active:text-accent aria-[current]:text-ink"
         >
           {item.label}
         </a>
       ))}
+      <!-- Slides under the link of the section being read -->
+      <span
+        data-section-marker
+        aria-hidden="true"
+        class="absolute -bottom-1.5 left-0 h-0.5 w-0 bg-accent transition-[translate,width] duration-300 ease-out motion-reduce:transition-none"
+      ></span>
     </nav>
   </div>
 </header>
+
+<script>
+  import { mountSectionNav } from '@/scripts/section-nav';
+
+  mountSectionNav();
+</script>
