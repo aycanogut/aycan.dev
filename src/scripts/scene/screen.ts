@@ -1,5 +1,13 @@
 import * as THREE from 'three';
 import source from '../animations.ts?raw';
+import { onSettingsChange, settings } from '../play/settings';
+import {
+  type KeyPress,
+  type Line,
+  PROMPT,
+  type Terminal,
+  type Tone,
+} from '../play/terminal';
 import { MONITOR, PALETTE } from './config';
 
 const WIDTH = 1400; // fits the longest line of the code
@@ -21,6 +29,17 @@ const STEADY_CURSOR = 0.5;
 /** The window the cat video plays in, as a fraction of the screen's width. */
 const VIDEO_WIDTH = 0.62;
 const VIDEO_TITLE_BAR = 54;
+
+/** The terminal's letters are larger than the code's: visitors have to read them. */
+const TERMINAL = { left: 48, top: 44, font: 37, line: 50 };
+const TERMINAL_COLUMNS = Math.floor((WIDTH - 2 * TERMINAL.left) / (TERMINAL.font * 0.6));
+const TERMINAL_ROWS = Math.floor((HEIGHT - 2 * TERMINAL.top) / TERMINAL.line);
+const toneColors = (): Record<Tone, string> => ({
+  plain: PALETTE.screenText,
+  dim: '#8b94c9',
+  accent: settings.accent,
+  error: '#ff8a8a',
+});
 
 const LINES = source.trimEnd().split('\n');
 const indentOf = (line: string) => line.length - line.trimStart().length;
@@ -47,6 +66,19 @@ const KEYWORDS = new Set([
 interface Token {
   text: string;
   color: string;
+}
+
+/** Breaks a text between words, and words that are longer than a row; keeps its spaces. */
+function wrap(text: string, columns: number, indent: number) {
+  const rows: string[] = [];
+  let rest = text;
+  for (let width = columns - indent; rest.length > width; width = columns) {
+    const space = rest.lastIndexOf(' ', width);
+    const end = space > width / 2 ? space : width;
+    rows.push(rest.slice(0, end));
+    rest = rest.slice(end).trimStart();
+  }
+  return [...rows, rest];
 }
 
 /** Just enough highlighting for TypeScript at a glance: comments, strings, keywords. */
@@ -86,6 +118,8 @@ export class CodeScreen {
   private video: HTMLVideoElement | null = null;
   private sinceKeyPress = 0;
   private cursorVisible = true;
+  /** Covers the code while a visitor uses the computer. */
+  private terminal: Terminal | null = null;
   /** Something has changed since it was last drawn. */
   private outdated = false;
 
@@ -98,7 +132,35 @@ export class CodeScreen {
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.texture.flipY = false; // glTF models have their textures' first row on top
     this.texture.anisotropy = 8;
+    onSettingsChange(() => this.redraw());
     this.draw();
+  }
+
+  redraw() {
+    this.outdated = true;
+  }
+
+  // ——— What the visitor does ———
+
+  showTerminal(terminal: Terminal | null) {
+    this.terminal = terminal;
+    if (terminal) terminal.onChange = () => this.keyPressed();
+    this.redraw();
+  }
+
+  get isInUse() {
+    return this.terminal !== null;
+  }
+
+  /** What's at a point of the screen, given as fractions of its width and height. */
+  lineAt(_x: number, y: number): Line | null {
+    const row = Math.floor((y * HEIGHT - TERMINAL.top) / TERMINAL.line);
+    return this.terminalRows()[row]?.line ?? null;
+  }
+
+  /** How many keys the figure is behind the visitor. */
+  get backlog() {
+    return this.terminal?.backlog ?? 0;
   }
 
   /** Redraws the screen if anything on it has changed; `time` drives the cursor blink. */
@@ -120,9 +182,13 @@ export class CodeScreen {
 
   // ——— What the figure does ———
 
-  /** The key that has to be pressed for the code to continue. */
-  get nextCharacter() {
-    return LINES[this.line][this.column] ?? '\n';
+  /** The key that has to be pressed next; null while it's up to the visitor. */
+  get nextKey(): KeyPress | null {
+    if (this.terminal) return this.terminal.nextKey;
+    return {
+      character: LINES[this.line][this.column] ?? '\n',
+      type: () => this.typeNext(),
+    };
   }
 
   /** The end of the file is reached. */
@@ -130,8 +196,7 @@ export class CodeScreen {
     return this.line === LINES.length - 1 && this.column === LINES[this.line].length;
   }
 
-  /** Types `nextCharacter`. */
-  typeNext() {
+  private typeNext() {
     if (this.column < LINES[this.line].length) {
       this.column++;
     } else if (!this.isFinished) {
@@ -234,9 +299,58 @@ export class CodeScreen {
       context.fillStyle = PALETTE.screenCursor;
       context.fillRect(cursorX + 2, cursorY, FONT_SIZE * 0.6, FONT_SIZE * 1.2);
     }
+    if (this.terminal) this.drawTerminal();
     if (this.video) this.drawVideoWindow(this.video);
     if (this.pointerVisible) this.drawPointer();
     this.texture.needsUpdate = true;
+  }
+
+  private drawTerminal() {
+    const { context } = this;
+    const { left, top, font, line: height } = TERMINAL;
+    context.fillStyle = PALETTE.screenBg;
+    context.fillRect(0, 0, WIDTH, HEIGHT);
+    context.font = `${font}px "JetBrains Mono", ui-monospace, Menlo, monospace`;
+    context.textBaseline = 'middle';
+    const colors = toneColors();
+    const rows = this.terminalRows();
+    rows.forEach(({ text, line, prompt }, index) => {
+      const y = top + (index + 0.5) * height;
+      if (prompt) {
+        context.fillStyle = settings.accent;
+        context.fillText(prompt, left, y);
+      }
+      context.fillStyle = colors[line?.tone ?? 'plain'];
+      const x = left + context.measureText(prompt).width;
+      context.fillText(text, x, y);
+      if (line?.href)
+        context.fillRect(x, y + font * 0.55, context.measureText(text).width, 2);
+      const isLast = index === rows.length - 1;
+      if (isLast && this.cursorVisible && !this.terminal!.isAnswering) {
+        context.fillStyle = PALETTE.screenCursor;
+        context.fillRect(
+          x + context.measureText(text).width + 2,
+          y - font * 0.6,
+          font * 0.58,
+          font * 1.2,
+        );
+      }
+    });
+  }
+
+  /** What's in the terminal, cut into rows; the last ones that fit. */
+  private terminalRows() {
+    const { terminal } = this;
+    if (!terminal) return [];
+    const rows: { text: string; prompt: string; line?: Line }[] = [];
+    const add = (text: string, prompt: string, line?: Line) =>
+      wrap(text, TERMINAL_COLUMNS, prompt.length).forEach((part, index) =>
+        rows.push({ text: part, prompt: index ? '' : prompt, line }),
+      );
+    for (const line of terminal.lines) add(line.text, line.isInput ? PROMPT : '', line);
+    if (terminal.isAnswering) rows.push({ text: '', prompt: '' });
+    else add(terminal.typed + this.catText.trimStart(), PROMPT);
+    return rows.slice(-TERMINAL_ROWS);
   }
 
   /** Where the video's window is: in the middle of the screen, as high as the video needs. */

@@ -10,14 +10,14 @@
 -->
 <div
   aria-hidden="true"
-  class="pointer-events-none sticky top-0 -z-10 col-start-1 row-start-1 h-lvh overflow-clip mask-t-from-65% mask-t-to-88% mask-b-from-72% mask-b-to-95% max-lg:opacity-(--scene-opacity) lg:absolute lg:right-[calc((100%-100vw)/2)] lg:aspect-4/3 lg:h-auto lg:w-[58vw] lg:mask-t-from-80% lg:mask-t-to-98% lg:mask-b-from-80% lg:mask-b-to-98% lg:mask-l-from-35% lg:mask-l-to-85% lg:*:[clip-path:inset(0.25rem_0_0.25rem_0.25rem)] xl:mask-l-from-45% xl:mask-l-to-95%"
+  class="pointer-events-none sticky top-0 -z-10 col-start-1 row-start-1 h-lvh overflow-clip mask-t-from-65% mask-t-to-88% mask-b-from-72% mask-b-to-95% max-lg:opacity-(--scene-opacity) lg:absolute lg:top-1/2 lg:-right-16 lg:aspect-4/3 lg:h-auto lg:w-(--room-width) lg:-translate-y-1/2 lg:mask-t-from-86% lg:mask-t-to-99% lg:mask-b-from-84% lg:mask-b-to-99% lg:mask-l-from-60% lg:mask-l-to-98% lg:*:[clip-path:inset(0.25rem_0_0.25rem_0.25rem)]"
   data-hero-scene
 >
   <picture>
     <source
       media="(min-width: 64rem)"
       srcset="/images/hero-scene-960.webp 960w, /images/hero-scene-1920.webp 1920w"
-      sizes="58vw"
+      sizes="74vw"
     />
     <img
       src="/images/hero-scene-mobile-1080.webp"
@@ -33,6 +33,13 @@
     data-scene-canvas
   ></canvas>
 </div>
+
+<!-- Follows the pointer, and says what can be done with the thing below it -->
+<div
+  aria-hidden="true"
+  class="pointer-events-none fixed top-0 left-0 z-40 rounded-xs bg-accent px-3 py-1 font-mono text-sm text-bg opacity-0 transition-opacity duration-150"
+  data-room-label
+></div>
 
 <script>
   import { mountHeroScene } from '@/scripts/hero-scene';

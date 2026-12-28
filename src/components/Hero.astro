@@ -1,30 +1,39 @@
 ---
 import { site } from '@/data/site';
 import HeroScene from '@/components/HeroScene.astro';
+import PlayroomLinks from '@/components/PlayroomLinks.astro';
 ---
 
-<section id="about" class="lg:px-16 lg:pt-40 lg:pb-28">
-  <div class="relative isolate mx-auto grid w-full max-w-site lg:block">
-    <!-- Intro: on large screens at least as tall as the 3D scene beside it
-         (HeroScene is 58vw wide at 4:3 → 43.5vw tall), so the next section starts below it,
-         with the text centred along the scene's height. On smaller ones it scrolls over the
-         scene: the name on the first screen, then the bio once the scene has moved in -->
-    <div class="col-start-1 row-start-1 px-5 pt-24 pb-[35svh] sm:px-8 lg:flex lg:min-h-[43.5vw] lg:flex-col lg:justify-center lg:p-0">
+<!-- The room is as wide as it can be on large screens: up to 74vw, no taller than the window,
+     and with its television (23% across the picture) staying to the right of the name -->
+<section
+  id="about"
+  class="lg:px-16 lg:pt-14 lg:pb-10 lg:[--room-width:min(74vw,133svh-6rem,130vw-41.5rem)] xl:[--room-width:min(74vw,133svh-6rem,130vw-54rem)]"
+>
+  <div class="relative isolate grid w-full">
+    <!-- Intro: on large screens at least as tall as the 3D scene beside it, which is 4:3,
+         so the next section starts below it, with the text centred along the scene's height.
+         On smaller ones it scrolls over the scene: the name on the first screen, then the
+         bio once the scene has moved in -->
+    <div class="col-start-1 row-start-1 px-5 pt-24 pb-[35svh] sm:px-8 lg:flex lg:min-h-[calc(var(--room-width)*0.75)] lg:flex-col lg:justify-center lg:px-0 lg:py-10">
       <!-- Eyebrow -->
-      <div data-reveal class="flex items-center gap-3">
+      <p
+        data-reveal
+        class="flex w-fit items-center gap-3 font-mono text-sm text-fg-1 lg:text-fg-3"
+      >
         <span class="inline-block size-2 bg-accent"></span>
-        <span class="font-mono text-sm font-medium tracking-widest text-fg-1 min-[24rem]:tracking-label lg:text-fg-3 uppercase">
+        <span class="font-medium tracking-widest uppercase min-[24rem]:tracking-label">
           {site.role} @{site.company}
         </span>
         <span class="blink h-[1.05em] w-[0.5em] align-[-0.12em]"></span>
-      </div>
+      </p>
 
       <!-- Name (Anton, decoded on load) -->
       <h1
         data-reveal
         data-decode
         data-delay="60"
-        class="mt-4 font-display text-6xl leading-none text-ink uppercase min-[22.5rem]:text-7xl md:mt-7 md:text-8xl lg:mt-8 xl:text-9xl"
+        class="mt-7 w-fit font-display text-6xl leading-none text-ink uppercase min-[22.5rem]:text-7xl md:mt-10 md:text-8xl lg:mt-12 xl:text-9xl"
       >
         {site.name}
       </h1>
@@ -34,7 +43,7 @@ import HeroScene from '@/components/HeroScene.astro';
       <p
         data-reveal
         data-delay="150"
-        class="mt-[92svh] max-w-[60ch] text-xl leading-normal text-pretty text-fg-2 md:text-2xl lg:mt-11 lg:max-w-lg xl:max-w-xl"
+        class="mt-[92svh] max-w-[60ch] text-xl leading-normal text-pretty text-fg-2 md:text-2xl lg:mt-10 lg:max-w-md xl:max-w-xl"
       >
         I build <span class="text-ink">production interfaces</span> for the web — turning
         real product needs into <span class="text-ink">fast, accessible experiences</span>,
@@ -43,16 +52,7 @@ import HeroScene from '@/components/HeroScene.astro';
         calm to maintain.
       </p>
 
-      {site.available && (
-        <div data-reveal data-delay="220" class="mt-7 md:mt-9 lg:mt-10">
-          <span class="inline-flex items-center gap-3">
-            <span class="size-2 bg-accent shadow-accent-ring" />
-            <span class="font-mono text-sm tracking-wider text-fg-3">
-              Open to interesting problems
-            </span>
-          </span>
-        </div>
-      )}
+      <PlayroomLinks />
     </div>
 
     <HeroScene />

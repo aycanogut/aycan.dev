@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import type { Cat } from '../cat';
 import { DESK_Y } from '../config';
+import type { KeyPress } from '../../play/terminal';
 import type { CodeScreen } from '../screen';
 import { Body, KEY_TRAVEL } from './body';
-import { keyFor, THUMB } from './keys';
+import { BACKSPACE, keyFor, THUMB } from './keys';
 import {
   above,
   aroundMug,
@@ -53,8 +54,6 @@ const STEADY_SPEED = 40;
 const MUG_CARRIED = 0.2;
 const MUG_TIPPED = 0.62;
 
-/** The right little finger, at the far corner of the keyboard. */
-const BACKSPACE = { finger: 3, x: 0.077, z: -0.056 };
 /** How far the left hand moves over to have its thumb on Cmd, next to the space bar. */
 const COMMAND_X = -0.062;
 /** Holding a key down, it repeats after a moment, this many times per second. */
@@ -65,6 +64,8 @@ const KEY_REPEAT_RATE = 26;
 const POINTER_SPEED = 20000;
 /** It has seen enough of any video after this long (seconds). */
 const MAX_VIDEO_SECONDS = 8;
+/** How long it sits ready while a visitor thinks, before it goes back to its habits. */
+const PATIENCE = 9;
 
 /**
  * The figure's behaviour: it types in bursts, stops to think, drinks from its mug,
@@ -111,14 +112,20 @@ export class Figure {
     this.moveMouse();
   }
 
+  /** Its hands are on the keys. */
+  get isTyping() {
+    return this.body.typing;
+  }
+
   // ——— Working ———
 
   private *work(): Script {
     while (true) {
       if (this.catIsInTheWay()) yield* this.watchCat();
       yield* this.type(random(3.5, 7));
-      if (this.catIsInTheWay()) continue;
-      if (this.screen.isFinished) yield* this.startNewFile();
+      // No breaks while a visitor wants something typed.
+      if (this.catIsInTheWay() || (this.screen.isInUse && this.screen.nextKey)) continue;
+      if (this.screen.isFinished && !this.screen.isInUse) yield* this.startNewFile();
       else yield* this.nextBreak();
     }
   }
@@ -152,22 +159,39 @@ export class Figure {
     body.typing = true;
     body.handSpeed = TYPING_SPEED;
     let untilDown = random(0.15, 0.3);
-    let isPressing = false;
+    /** The key that a finger is on its way down to. */
+    let pressed: KeyPress | null = null;
     let untilGlance = random(1.5, 4);
-    for (let elapsed = 0; elapsed < seconds || isPressing;) {
-      if (this.catIsInTheWay() || screen.isFinished) break;
-      const { side, finger, x, z } = keyFor(screen.nextCharacter);
+    /** How long it has been waiting for a visitor to say what it should type. */
+    let waited = 0;
+    const isDone = () => (screen.isInUse ? waited > PATIENCE : elapsed > seconds);
+    let elapsed = 0;
+    while (pressed || !isDone()) {
+      if (this.catIsInTheWay()) break;
+      if (screen.isFinished && !screen.isInUse && !pressed) break;
+      const next: KeyPress | null = pressed ?? screen.nextKey;
+      if (!next) {
+        body.hands = { L: onKeys('L'), R: onKeys('R') };
+        body.lookAt = SCREEN;
+        untilDown = 0.08;
+        waited += yield;
+        continue;
+      }
+      waited = 0;
+      const { side, finger, x, z } = keyFor(next.character);
       body.hands[side] = onKeys(side, x, z); // on its way there before it presses
-      if (!isPressing && untilDown <= KEY_TRAVEL) {
+      if (!pressed && untilDown <= KEY_TRAVEL) {
         body.press(side, finger);
-        isPressing = true;
+        pressed = next;
       }
       if (untilDown <= 0) {
-        const wordEnds = /\W/.test(screen.nextCharacter);
-        screen.typeNext();
-        isPressing = false;
-        untilDown = random(0.06, 0.15);
-        if (wordEnds && Math.random() < 0.2) untilDown += random(0.15, 0.5);
+        const wordEnds = /\W/.test(next.character);
+        next.type();
+        pressed = null;
+        // The further behind the visitor, the quicker.
+        untilDown = random(0.06, 0.15) / (1 + screen.backlog * 0.25);
+        if (wordEnds && !screen.isInUse && Math.random() < 0.2)
+          untilDown += random(0.15, 0.5);
       }
       // A quick look down at the keys now and then.
       body.lookAt = untilGlance < 0.6 ? KEYBOARD : SCREEN;

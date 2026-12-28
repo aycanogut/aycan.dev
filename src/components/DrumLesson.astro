@@ -1,0 +1,57 @@
+---
+import { BEATS } from '@/scripts/play/beat-lesson';
+
+const button =
+  'cursor-pointer rounded-xs border border-line bg-bg px-3 py-2 text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-accent aria-pressed:border-accent sm:px-4';
+---
+
+<div
+  class="hidden flex-col items-center gap-3 rounded-md group-data-[activity=drums]/room:flex group-data-learning/room:border group-data-learning/room:border-line group-data-learning/room:bg-bg/85 group-data-learning/room:p-4"
+  data-lesson
+>
+  <div class="hidden flex-wrap items-center justify-center gap-x-8 gap-y-3 group-data-learning/room:flex">
+    <canvas
+      class="h-auto w-96 max-w-full short:hidden"
+      data-lesson-strip
+      aria-hidden="true"
+    ></canvas>
+    <p
+      class="w-72 max-w-full text-center text-base text-ink sm:text-left"
+      data-lesson-message
+      aria-live="polite"
+    ></p>
+  </div>
+  <div class="flex flex-wrap justify-center gap-2">
+    <button
+      type="button"
+      class:list={[button, 'group-data-learning/room:hidden']}
+      data-learn
+    >
+      Learn a beat
+    </button>
+    <button
+      type="button"
+      class:list={[button, 'group-data-learning/room:hidden']}
+      data-along
+    ></button>
+    {BEATS.map(({ title }, index) => (
+      <button
+        type="button"
+        class:list={[button, 'not-group-data-learning/room:hidden']}
+        data-beat
+      >
+        <span class="mr-1 text-accent" data-learned>
+          {index + 1}
+        </span>{' '}
+        {title}
+      </button>
+    ))}
+    <button
+      type="button"
+      class:list={[button, 'not-group-data-learning/room:hidden']}
+      data-lesson-stop
+    >
+      Just play
+    </button>
+  </div>
+</div>
