@@ -191,7 +191,12 @@ export class Cat {
    * missed, or when the cat is already on that trip.
    */
   clicked(ray: THREE.Ray) {
-    if (!this.isUnder(ray) || this.busy || this.called) return false;
+    return this.isUnder(ray) && this.call();
+  }
+
+  /** Sends it to the keyboard, unless it's already on that trip. */
+  call() {
+    if (this.busy || this.called) return false;
     this.called = true;
     return true;
   }

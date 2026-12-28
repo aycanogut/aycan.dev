@@ -9,6 +9,7 @@
  * On smaller screens the poster fills the screen and stays put while the hero's text
  * scrolls over it, and scrolling moves in on the desk.
  */
+import { Playroom } from './play';
 import type { DeskScene } from './scene';
 
 const LARGE_SCREEN = '(min-width: 64rem)';
@@ -28,11 +29,13 @@ export function mountHeroScene() {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   enterRoomOnScroll(host, reduceMotion);
 
+  const playroom = new Playroom();
+
   const allowed =
     window.matchMedia(LARGE_SCREEN).matches && !reduceMotion && supportsWebGL();
   if (!allowed) return;
 
-  whenIdle(() => start(host, canvas).catch(() => canvas.remove()));
+  whenIdle(() => start(host, canvas, playroom).catch(() => canvas.remove()));
 }
 
 /** Sets the zoom and opacity that HeroScene's classes use below the large breakpoint. */
@@ -59,12 +62,23 @@ const phase = (progress: number, from: number, to: number) =>
 
 const easeInOut = (t: number) => t * t * (3 - 2 * t);
 
-async function start(host: HTMLElement, canvas: HTMLCanvasElement) {
+async function start(host: HTMLElement, canvas: HTMLCanvasElement, playroom: Playroom) {
   const { createDeskScene } = await import('./scene');
-  const scene = await createDeskScene(canvas);
+  const { game, record } = playroom;
+  const scene = await createDeskScene(canvas, {
+    game: game.canvas,
+    music: () => ({
+      playing: record.playing,
+      level: record.level(),
+      angle: record.angle,
+      colors: record.tune.colors,
+    }),
+  });
   const hero = host.closest('section') ?? host;
 
-  const resize = () => scene.resize(host.clientWidth, host.clientHeight);
+  const resize = () => {
+    if (!playroom.isOpen) scene.resize(host.clientWidth, host.clientHeight);
+  };
   resize();
   new ResizeObserver(resize).observe(host);
 
@@ -76,22 +90,56 @@ async function start(host: HTMLElement, canvas: HTMLCanvasElement) {
   });
   canvas.classList.replace('opacity-0', 'opacity-100');
 
+  await playroom.untilFree(); // it may have been opened without the room while that loaded
+  resize();
+  playroom.attach({ scene, canvas, host });
+  const label = document.querySelector<HTMLElement>('[data-room-label]')!;
+  /** What's under the pointer, unless there's text or a link in front of it. */
+  const activityUnder = (x: number, y: number) => {
+    const target = document.elementFromPoint(x, y);
+    if (
+      playroom.isOpen ||
+      !target ||
+      !hero.contains(target) ||
+      target.closest('p, h1, a, button, li')
+    )
+      return null;
+    return scene.activityAt(x, y);
+  };
+
+  let [pointerX, pointerY] = [-1, -1];
+  const showWhatIsUnderPointer = () => {
+    // The canvas sits behind the page and ignores the pointer, so the page shows the
+    // hand cursor while it's over the cat.
+    const overCat = scene.pointerAt(pointerX, pointerY);
+    const activity = overCat ? null : activityUnder(pointerX, pointerY);
+    document.body.classList.toggle('cursor-pointer', overCat || activity !== null);
+    label.classList.toggle('opacity-0', activity === null);
+    if (activity) {
+      label.textContent = playroom.labelFor(activity);
+      label.style.translate = `${pointerX + 16}px ${pointerY + 18}px`;
+    }
+  };
+  playroom.onLeft = showWhatIsUnderPointer;
+
   window.addEventListener('pointermove', (event) => {
+    [pointerX, pointerY] = [event.clientX, event.clientY];
     scene.setPointer(
       (event.clientX / window.innerWidth) * 2 - 1,
       -(event.clientY / window.innerHeight) * 2 + 1,
     );
-    // The canvas sits behind the page and ignores the pointer, so the page shows the
-    // hand cursor while it's over the cat.
-    const overCat = scene.pointerAt(event.clientX, event.clientY);
-    document.body.classList.toggle('cursor-pointer', overCat);
+    showWhatIsUnderPointer();
   });
   document.documentElement.addEventListener('pointerleave', () => scene.pointerAt(null));
   window.addEventListener('click', (event) => {
     // Links and buttons over the scene keep their own clicks.
     if ((event.target as Element).closest('a, button, input, textarea, select, label'))
       return;
-    scene.clickAt(event.clientX, event.clientY);
+    if (playroom.isOpen || scene.clickAt(event.clientX, event.clientY)) return;
+    const activity = activityUnder(event.clientX, event.clientY);
+    if (!activity) return;
+    label.classList.add('opacity-0');
+    playroom.use(activity);
   });
 
   const updateScroll = () => {
@@ -104,7 +152,9 @@ async function start(host: HTMLElement, canvas: HTMLCanvasElement) {
   updateScroll();
   window.addEventListener('scroll', updateScroll, { passive: true });
 
-  runWhileVisible(host, scene);
+  runWhileVisible(scene, playroom);
+  // The sharp pictures for up close. Without them the room's own colours have to do.
+  whenIdle(() => void scene.loadMore().catch(() => {}));
 }
 
 /** 0 while the hero's top is at the top of the viewport, 1 once it has scrolled out. */
@@ -113,24 +163,26 @@ function scrollProgress(hero: Element) {
   return Math.min(1, Math.max(0, -rect.top / rect.height));
 }
 
-/** Renders every animation frame, but only while `host` is on screen. */
-function runWhileVisible(host: HTMLElement, scene: DeskScene) {
+/** Renders every animation frame, but only while the canvas is on screen: in the hero or, in use, in the dialog. */
+function runWhileVisible(scene: DeskScene, playroom: Playroom) {
   let frame = 0;
   let last = 0;
 
   const loop = (now: number) => {
     // Cap the step so a long pause (e.g. a background tab) doesn't jump the animation.
-    scene.render(Math.min((now - last) / 1000, 0.05));
+    const delta = Math.min((now - last) / 1000, 0.05);
+    playroom.tick(delta);
+    scene.render(delta);
     last = now;
     frame = requestAnimationFrame(loop);
   };
 
-  new IntersectionObserver(([entry]) => {
+  new IntersectionObserver((entries) => {
     cancelAnimationFrame(frame);
-    if (!entry.isIntersecting) return;
+    if (!entries.at(-1)?.isIntersecting) return;
     last = performance.now();
     frame = requestAnimationFrame(loop);
-  }).observe(host);
+  }).observe(scene.canvas);
 }
 
 function supportsWebGL() {

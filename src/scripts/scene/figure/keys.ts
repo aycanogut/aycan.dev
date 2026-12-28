@@ -44,6 +44,15 @@ ROWS.forEach((variants, row) => {
       KEYS.set(character, keyAt(column, row)),
     );
 });
+/** The right little finger, at the far corner of the keyboard. */
+export const BACKSPACE: KeyPress = { side: 'R', finger: 3, x: 0.077, z: -0.056 };
+KEYS.set('\b', BACKSPACE);
+/** Where the Turkish letters are on a Turkish keyboard. */
+['ğ[', 'ü]', 'ş;', "i'", 'ö,', 'ç.', 'ıi'].forEach(([letter, key]) => {
+  const press = KEYS.get(key)!;
+  if (letter !== 'i') KEYS.set(letter, press);
+  KEYS.set(letter.toLocaleUpperCase('tr'), press);
+});
 const SPACE: KeyPress = { side: 'R', finger: THUMB, x: 0, z: 0 };
 
 /** How a touch typist types `character`. Anything unusual counts as a space. */

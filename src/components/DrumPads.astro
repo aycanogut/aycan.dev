@@ -1,0 +1,49 @@
+---
+import { PADS } from '@/scripts/play/drums';
+
+/** Without the room they're laid out like the drums are; phones on their side have two rows. */
+const places: Record<string, string> = {
+  crash: 'col-span-3 short:order-1 short:col-span-2',
+  ride: 'col-span-3 short:order-5 short:col-span-2',
+  hat: 'col-span-2 short:order-2',
+  tom1: 'col-span-2 short:order-3',
+  tom2: 'col-span-2 short:order-4',
+  snare: 'col-span-3 short:order-6',
+  floor: 'col-span-3 short:order-8',
+  kick: 'col-span-6 short:order-7 short:col-span-4',
+};
+---
+
+<!-- Over the drums in the room; a grid of its own where there's no room -->
+<div class="hidden group-data-[activity=drums]/room:group-data-[mode=flat]/room:absolute group-data-[activity=drums]/room:group-data-[mode=flat]/room:inset-x-5 group-data-[activity=drums]/room:group-data-[mode=flat]/room:top-40 group-data-[activity=drums]/room:group-data-[mode=flat]/room:bottom-32 group-data-learning/room:bottom-64! group-data-[activity=drums]/room:group-data-[mode=flat]/room:grid group-data-[activity=drums]/room:group-data-[mode=flat]/room:grid-cols-6 group-data-[activity=drums]/room:group-data-[mode=flat]/room:gap-3 group-data-[activity=drums]/room:group-data-[mode=room]/room:contents short:group-data-[activity=drums]/room:group-data-[mode=flat]/room:top-24 short:group-data-[activity=drums]/room:group-data-[mode=flat]/room:bottom-20 short:group-data-learning/room:bottom-36! short:group-data-[activity=drums]/room:group-data-[mode=flat]/room:grid-cols-10">
+  {PADS.map(({ id, label, key }) => (
+    <button
+      type="button"
+      class:list={[
+        'relative touch-none cursor-pointer overflow-hidden rounded-md border border-line bg-bg-alt font-mono text-sm text-ink select-none group-data-[mode=room]/room:absolute group-data-[mode=room]/room:top-0 group-data-[mode=room]/room:left-0 group-data-[mode=room]/room:border-line group-data-[mode=room]/room:bg-bg/75 group-data-[mode=room]/room:px-2 group-data-[mode=room]/room:py-1 transition-opacity group-[[data-mode=room]:not([data-arrived])]/room:opacity-0',
+        places[id],
+      ]}
+      aria-label={label}
+      data-pad={id}
+    >
+      <span
+        class="pointer-events-none absolute inset-0 grid place-items-center group-data-[mode=room]/room:hidden"
+        aria-hidden="true"
+      >
+        <span class="col-start-1 row-start-1 hidden size-14 rounded-full border border-line group-data-learning/room:block" />
+        <span
+          class="col-start-1 row-start-1 size-14 rounded-full border-2 border-accent opacity-0"
+          data-ring
+        />
+        <span
+          class="col-start-1 row-start-1 size-14 rounded-full border-2 border-accent opacity-0"
+          data-ring
+        />
+      </span>
+      <span class="relative group-data-[mode=room]/room:hidden">{label}</span>
+      <span class="relative uppercase group-data-[mode=flat]/room:ml-2 group-data-[mode=flat]/room:text-fg-3 pointer-coarse:group-data-[mode=flat]/room:hidden">
+        {key === ' ' ? 'Space' : key}
+      </span>
+    </button>
+  ))}
+</div>

@@ -3,7 +3,23 @@ import * as THREE from 'three';
 /** How much of the shadow light's own shadow falls on the desk: 0 = none, 1 = all of it. */
 const SHADOW_STRENGTH = 0.8;
 
+/** How bright the room's lamps are, from 0 (out) to 1; shared by all baked surfaces. */
+export const roomLight = { value: 1 };
+
+/** A picture of something up close, which can be projected on the room's surfaces. */
+export const closeUp = {
+  map: { value: null as THREE.Texture | null },
+  /** From the room to the picture: the camera that took it. */
+  camera: { value: new THREE.Matrix4() },
+  /** How much of it is seen, 0…1. */
+  share: { value: 0 },
+  /** How wide its edges are that fade into the room's own colours, as a part of the picture. */
+  softEdge: { value: 0 },
+};
+
 interface Options {
+  /** Shines by itself, like a screen: stays as it is with the lamps out. */
+  glows?: boolean;
   /** The surface's colours with the room's light already in them. */
   map: THREE.Texture | null;
   /**
@@ -11,6 +27,8 @@ interface Options {
    * gets lighter or darker as it turns away from how it was when its light was baked.
    */
   light?: THREE.Vector3[];
+  /** Can have the picture of something up close projected on it, or has nothing else. */
+  closeUps?: 'too' | 'only';
   /** Darkens where something moving casts its shadow, on the desk and what's on it. */
   shadows?: boolean;
   /** The map only has strands of hair in it, brightness and gaps; the colour is per corner. */
@@ -33,12 +51,15 @@ export function createBakedMaterial({
   vertexColors = strands,
   opacity = 1,
   side = THREE.FrontSide,
+  glows = false,
+  closeUps,
 }: Options) {
   const defines: Record<string, string> = {};
   if (map) defines.BAKED_MAP = '';
   if (light) defines.RELIGHT = '';
   if (shadows) defines.SHADOWS = '';
   if (strands) defines.STRANDS = '';
+  if (closeUps) defines.CLOSE_UP = '';
 
   const material = new THREE.ShaderMaterial({
     defines,
@@ -59,8 +80,15 @@ export function createBakedMaterial({
     // Strands are cut out by multisampling, which needs no sorting.
     alphaToCoverage: strands,
   });
+  material.uniforms.roomLight = glows ? { value: 1 } : roomLight;
   // Set afterwards: `merge` would have copied the texture.
   material.uniforms.map = { value: map };
+  if (closeUps) {
+    material.uniforms.closeUp = closeUp.map;
+    material.uniforms.closeUpCamera = closeUp.camera;
+    material.uniforms.closeUpSoftEdge = closeUp.softEdge;
+    material.uniforms.closeUpShare = closeUps === 'only' ? { value: 1 } : closeUp.share;
+  }
   return material;
 }
 
@@ -72,6 +100,10 @@ const vertexShader = /* glsl */ `
 
 varying vec2 vMapUv;
 varying float vHeight;
+#ifdef CLOSE_UP
+  uniform mat4 closeUpCamera;
+  varying vec4 vOnPicture;
+#endif
 #ifdef RELIGHT
   /** Which way the surface faced when its light was baked, in the scene's axes. */
   attribute vec3 _bakednormal;
@@ -97,15 +129,25 @@ void main() {
   #include <project_vertex>
   vec4 worldPosition = modelMatrix * vec4(transformed, 1.0);
   vHeight = worldPosition.y;
+  #ifdef CLOSE_UP
+    vOnPicture = closeUpCamera * worldPosition;
+  #endif
   #include <shadowmap_vertex>
 }
 `;
 
 const fragmentShader = /* glsl */ `
 uniform float shadowStrength;
+uniform float roomLight;
 uniform float opacity;
 #ifdef BAKED_MAP
   uniform sampler2D map;
+#endif
+#ifdef CLOSE_UP
+  uniform sampler2D closeUp;
+  uniform float closeUpShare;
+  uniform float closeUpSoftEdge;
+  varying vec4 vOnPicture;
 #endif
 
 #include <common>
@@ -127,6 +169,12 @@ void main() {
   vec4 diffuseColor = vec4(1.0);
   #ifdef BAKED_MAP
     diffuseColor = texture2D(map, vMapUv);
+  #endif
+  #ifdef CLOSE_UP
+    vec2 onPicture = vOnPicture.xy / vOnPicture.w * 0.5 + 0.5;
+    vec2 toEdge = 0.5 - abs(onPicture - 0.5);
+    float isInside = closeUpSoftEdge > 0.0 ? smoothstep(0.0, closeUpSoftEdge, min(toEdge.x, toEdge.y)) : 1.0;
+    diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(closeUp, onPicture).rgb, closeUpShare * isInside);
   #endif
   #ifdef STRANDS
     // An average strand leaves the corners' colour as it is.
@@ -154,6 +202,9 @@ void main() {
     float onDesk = smoothstep(0.62, 0.67, vHeight);
     diffuseColor.rgb *= 1.0 - shadowStrength * onDesk * (1.0 - getShadowMask());
   #endif
+
+  // Night comes in through the window when the lamps are out.
+  diffuseColor.rgb *= mix(vec3(0.035, 0.045, 0.11), vec3(1.0), roomLight);
 
   gl_FragColor = vec4(diffuseColor.rgb, diffuseColor.a * opacity);
   #include <colorspace_fragment>
