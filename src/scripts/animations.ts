@@ -65,6 +65,9 @@ function setupDecode() {
   const timer = window.setInterval(tick, 45);
 }
 
+// iOS Safari applies :active styles only when the page listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 try {
   setupReveal();
   setupDecode();

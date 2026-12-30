@@ -4,6 +4,9 @@
    Design tokens
    Dark-only, type-led. Accent is a single CSS var so it can be swapped once.
 --------------------------------------------------------------------------- */
+/* Phones on their side: there's no room for what's stacked everywhere else. */
+@custom-variant short (@media (max-height: 30rem));
+
 @theme {
   /* Layout */
   --container-site: 73.75rem; /* 1180px content max-width */
@@ -29,11 +32,8 @@
   --color-bg-hover: rgba(236, 234, 227, 0.035);
   --color-dot: rgba(236, 234, 227, 0.05);
 
-  /* Accent */
-  --color-accent: #e8e6e1;
-
-  /* Focus ring shadow on the accent dot (was a raw rgba in markup) */
-  --shadow-accent-ring: 0 0 0 0.25rem rgba(232, 230, 225, 0.12);
+  /* Accent: the warm lamp light of the hero room */
+  --color-accent: #f5a94f;
 
   /* Type families */
   --font-display: 'Anton', system-ui, sans-serif;
@@ -44,8 +44,16 @@
   --tracking-label: 0.2em;
 }
 
+/* A colour with a type of its own, so that it can fade when visitors change it. */
+@property --color-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f5a94f;
+}
+
 :root {
   --accent: var(--color-accent);
+  transition: --color-accent 600ms;
 }
 
 * {
@@ -118,6 +126,14 @@ body {
   transform: none;
 }
 
+/* Pointing at a linked project dims the others. Only where there is a real pointer:
+   after a tap, touch screens keep :hover on the tapped row. */
+@media (hover: hover) {
+  .project-list:has(a:hover) > li:not(:hover) {
+    opacity: 0.45;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -129,5 +145,29 @@ body {
   }
   .blink {
     animation: none;
+  }
+}
+
+/* The playroom's record on small screens: grooves, a label and a sticker to see it turn. */
+@utility record-disc {
+  background:
+    radial-gradient(circle, var(--color-ink) 1.2%, transparent 1.6%),
+    radial-gradient(
+      closest-side,
+      var(--label-ring) 22%,
+      var(--label-ground) 23% 30%,
+      var(--label-ring) 31% 34%,
+      transparent 35%
+    ),
+    linear-gradient(var(--label-ring), var(--label-ring)) 50% 5% / 2.5% 9% no-repeat,
+    repeating-radial-gradient(circle, #0b0a0d 0 0.125rem, #1f1c25 0.1875rem 0.25rem);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 42%;
+    border-radius: 50%;
+    background: linear-gradient(var(--label-ground) 50%, transparent 50%);
   }
 }

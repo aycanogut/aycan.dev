@@ -1,0 +1,40 @@
+---
+interface Item {
+  activity: 'drive' | 'drums' | 'record' | 'code';
+  glyph: string;
+  label: string;
+}
+
+const items: Item[] = [
+  { activity: 'drive', glyph: '▶', label: 'Drive' },
+  { activity: 'drums', glyph: '✕', label: 'Drums' },
+  { activity: 'record', glyph: '◉', label: 'Record' },
+  { activity: 'code', glyph: '>_', label: 'Computer' },
+];
+---
+
+<!-- The same things that can be clicked in the room, for keyboards. Small screens don't have
+     the room, and only the game is good without it. A record that was put on before the
+     screen got smaller (a rotated tablet) can still be stopped. -->
+<div data-reveal data-delay="280" class="mt-10">
+  <p class="w-fit font-mono text-sm tracking-wider text-fg-3">
+    <span class="lg:hidden">Got a minute? Take the coast road:</span>
+    <span class="max-lg:hidden">Make yourself at home. My room works:</span>
+  </p>
+  <ul class="mt-4 flex flex-wrap gap-2">
+    {items.map(({ activity, glyph, label }) => (
+      <li class:list={[activity !== 'drive' && 'max-lg:not-has-aria-pressed:hidden']}>
+        <button
+          type="button"
+          class="cursor-pointer rounded-xs border border-line bg-bg/70 px-3 py-2 font-mono text-sm text-ink transition-colors duration-200 hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-accent"
+          data-play={activity}
+        >
+          <span aria-hidden="true" class="mr-1 text-accent" data-glyph>
+            {glyph}
+          </span>
+          {label}
+        </button>
+      </li>
+    ))}
+  </ul>
+</div>
