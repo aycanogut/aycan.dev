@@ -5,7 +5,7 @@ import { devScene } from './src/dev/integration.ts';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://www.aycan.dev',
+  site: 'https://aycan.dev',
   output: 'static',
   integrations: [sitemap(), devScene()],
   vite: {

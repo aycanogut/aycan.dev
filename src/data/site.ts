@@ -4,7 +4,7 @@ export const site = {
   company: '90pixel',
   location: 'İzmir, Türkiye',
   email: 'info@aycan.dev',
-  url: 'https://www.aycan.dev',
+  url: 'https://aycan.dev',
   title: 'Aycan Öğüt — Frontend Developer',
   description:
     'Aycan Öğüt is a frontend developer based in İzmir, Türkiye, building fast, accessible web interfaces with React, Next.js, Astro and TypeScript.',
