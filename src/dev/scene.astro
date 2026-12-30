@@ -1,0 +1,99 @@
+---
+import Layout from '@/layouts/Layout.astro';
+---
+
+<Layout title="Desk scene (dev)">
+  <main class="flex flex-col gap-6 p-8">
+    <div class="aspect-4/3 w-full max-w-5xl outline outline-line" data-scene-host>
+      <canvas class="size-full" data-scene-canvas></canvas>
+    </div>
+    <div class="flex items-center gap-4 font-mono text-sm text-fg-3">
+      <button
+        type="button"
+        class="border border-line px-4 py-2 text-ink hover:bg-bg-hover"
+        data-capture
+      >
+        Capture posters
+      </button>
+      <span data-status>Move the pointer to test the parallax; click the cat.</span>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { createDeskScene } from '@/scripts/scene';
+
+  interface Poster {
+    name: string;
+    widths: number[];
+    aspect: number;
+    fov?: number;
+  }
+
+  const POSTERS: Poster[] = [
+    { name: 'hero-scene', widths: [960, 1920], aspect: 4 / 3 },
+    // Taller, up to where the room's walls and floor end, to fill a phone's screen.
+    { name: 'hero-scene-mobile', widths: [1080, 2160], aspect: 1, fov: 37 },
+  ];
+
+  const host = document.querySelector<HTMLElement>('[data-scene-host]')!;
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-scene-canvas]')!;
+  const status = document.querySelector<HTMLElement>('[data-status]')!;
+  const scene = await createDeskScene(canvas);
+
+  new ResizeObserver(() => scene.resize(host.clientWidth, host.clientHeight)).observe(
+    host,
+  );
+  window.addEventListener('pointermove', (event) => {
+    scene.setPointer(
+      (event.clientX / window.innerWidth) * 2 - 1,
+      -(event.clientY / window.innerHeight) * 2 + 1,
+    );
+    host.classList.toggle(
+      'cursor-pointer',
+      scene.pointerAt(event.clientX, event.clientY),
+    );
+  });
+  host.addEventListener('click', (event) => scene.clickAt(event.clientX, event.clientY));
+
+  let last = performance.now();
+  function loop(now: number) {
+    scene.render((now - last) / 1000);
+    last = now;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  /**
+   * Renders the very first frame of a fresh scene (pointer centred, typing at its start)
+   * — exactly what the live scene shows before it cross-fades in — and saves it.
+   */
+  async function capture({ name, aspect, fov }: Poster, width: number) {
+    const offscreen = document.createElement('canvas');
+    const poster = await createDeskScene(offscreen, { preserveDrawingBuffer: true, fov });
+    poster.resize(width, Math.round(width / aspect), 1);
+    poster.render(0);
+    const blob = await new Promise<Blob | null>((done) =>
+      offscreen.toBlob(done, 'image/webp', 0.8),
+    );
+    poster.dispose();
+    if (!blob) throw new Error('Could not encode the poster');
+    const response = await fetch(`/__dev/poster?name=${name}-${width}.webp`, {
+      method: 'POST',
+      body: blob,
+    });
+    if (!response.ok) throw new Error(`Could not save ${name}-${width}`);
+    return blob.size;
+  }
+
+  document.querySelector('[data-capture]')!.addEventListener('click', async () => {
+    status.textContent = 'Capturing…';
+    const sizes = [];
+    for (const poster of POSTERS)
+      for (const width of poster.widths) {
+        const kilobytes = Math.round((await capture(poster, width)) / 1024);
+        sizes.push(`${poster.name}-${width} ${kilobytes} KB`);
+      }
+    status.textContent = `Saved to public/images/: ${sizes.join(', ')}`;
+  });
+</script>

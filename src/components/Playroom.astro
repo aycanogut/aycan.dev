@@ -1,0 +1,82 @@
+---
+import DrumLesson from '@/components/DrumLesson.astro';
+import DrumPads from '@/components/DrumPads.astro';
+import RecordShelf from '@/components/RecordShelf.astro';
+import TerminalPanel from '@/components/TerminalPanel.astro';
+---
+
+<!--
+  What opens when something in the hero's room is used. In "room" mode the live scene's
+  canvas moves in here and fills the screen; in "flat" mode (small screens, reduced motion)
+  the game, the pads and the settings are shown by themselves.
+-->
+<dialog
+  tabindex="-1"
+  aria-labelledby="playroom-title"
+  class="group/room m-0 size-full max-h-none max-w-none overflow-hidden bg-bg p-0 text-fg-1 outline-none open:flex"
+  data-playroom
+>
+  <div
+    class="absolute inset-0 touch-none select-none group-data-[mode=flat]/room:top-36 group-data-[mode=flat]/room:bottom-24 group-data-[mode=flat]/room:flex group-data-[mode=flat]/room:items-center"
+    data-stage
+  ></div>
+
+  <header class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 bg-linear-to-b from-bg via-bg/70 to-transparent p-5 pb-16 sm:px-8">
+    <div>
+      <h2
+        id="playroom-title"
+        class="font-display text-2xl leading-tight text-ink uppercase md:text-3xl"
+        data-title
+      ></h2>
+      <p class="mt-1 max-w-[60ch] text-base text-fg-1" data-hint></p>
+    </div>
+    <button
+      type="button"
+      class="pointer-events-auto shrink-0 cursor-pointer rounded-xs border border-line bg-bg/80 px-4 py-2 font-mono text-sm text-ink transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+      data-close
+    >
+      <span aria-hidden="true">←</span> Back
+      <span class="max-sm:hidden"> to the room</span>
+    </button>
+  </header>
+
+  <DrumPads />
+  <TerminalPanel />
+
+  <!-- A record to turn with a finger, where there's no room with a turntable -->
+  <div class="hidden group-data-[activity=record]/room:group-data-[mode=flat]/room:absolute group-data-[activity=record]/room:group-data-[mode=flat]/room:inset-x-5 group-data-[activity=record]/room:group-data-[mode=flat]/room:top-36 group-data-[activity=record]/room:group-data-[mode=flat]/room:bottom-52 group-data-[activity=record]/room:group-data-[mode=flat]/room:grid group-data-[activity=record]/room:group-data-[mode=flat]/room:place-items-center">
+    <div
+      class="record-disc aspect-square w-full max-w-md cursor-grab touch-none rounded-full"
+      data-disc
+    ></div>
+  </div>
+
+  <footer class="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center gap-3 p-5 font-mono text-sm *:pointer-events-auto">
+    <div class="flex flex-wrap justify-center gap-3" data-game-over hidden>
+      <button
+        type="button"
+        class="cursor-pointer rounded-xs bg-accent px-4 py-2 text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        data-again
+      >
+        Drive again
+      </button>
+      <button
+        type="button"
+        class="cursor-pointer rounded-xs border border-line bg-bg px-4 py-2 text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+        data-to-projects
+      >
+        See the projects ↓
+      </button>
+    </div>
+    <button
+      type="button"
+      class="cursor-pointer rounded-xs bg-accent px-4 py-2 text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+      data-resume
+      hidden
+    >
+      Keep driving
+    </button>
+    <DrumLesson />
+    <RecordShelf />
+  </footer>
+</dialog>

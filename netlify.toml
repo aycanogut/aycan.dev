@@ -11,3 +11,10 @@
   for = "/_astro/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# The 3D room's files have no hash in their names. Rename a file when its contents change:
+# browsers keep the old one for a week, and it may not work with newer code.
+[[headers]]
+  for = "/models/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

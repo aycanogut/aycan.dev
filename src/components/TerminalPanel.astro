@@ -1,0 +1,41 @@
+---
+const suggestions = ['help', 'projects', 'about', 'ls'];
+---
+
+<!-- The computer on the desk. In the room all of it is on the monitor, so here it's only for
+     the keyboard and screen readers: the log shows up when something in it has the focus.
+     On small screens this is the whole terminal. -->
+<div class="hidden flex-col font-mono text-base group-data-[activity=code]/room:flex group-data-[mode=flat]/room:absolute group-data-[mode=flat]/room:inset-x-5 group-data-[mode=flat]/room:top-36 group-data-[mode=flat]/room:bottom-6 group-data-[activity=code]/room:group-data-[mode=room]/room:contents">
+  <ul
+    role="log"
+    aria-label="Terminal"
+    class="min-h-0 overflow-y-auto leading-relaxed break-words whitespace-pre-wrap text-fg-1 group-data-[mode=room]/room:absolute group-data-[mode=room]/room:inset-x-0 group-data-[mode=room]/room:bottom-24 group-data-[mode=room]/room:mx-auto group-data-[mode=room]/room:max-h-64 group-data-[mode=room]/room:max-w-3xl group-data-[mode=room]/room:rounded-md group-data-[mode=room]/room:border group-data-[mode=room]/room:border-line group-data-[mode=room]/room:bg-bg/95 group-data-[mode=room]/room:p-4 group-data-[mode=room]/room:not-focus-within:sr-only [&_button]:focus-visible:outline-2 [&_button]:focus-visible:outline-accent **:data-[tone=accent]:text-accent **:data-[tone=dim]:text-fg-3 **:data-[tone=error]:text-red-300 [&_button]:cursor-pointer [&_button]:text-left"
+    data-terminal-log
+  ></ul>
+  <!-- See-through rather than tiny: in a field of a pixel the caret jumps to the start -->
+  <label class="mt-2 flex items-center gap-2 text-accent group-data-[mode=room]/room:pointer-events-none group-data-[mode=room]/room:absolute group-data-[mode=room]/room:bottom-0 group-data-[mode=room]/room:left-0 group-data-[mode=room]/room:w-full group-data-[mode=room]/room:opacity-0">
+    <span aria-hidden="true">~ $</span>
+    <span class="sr-only">Command</span>
+    <input
+      type="text"
+      maxlength="60"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="send"
+      class="h-11 min-w-0 flex-1 border-b border-line bg-transparent text-ink caret-accent outline-none focus:border-accent"
+      data-terminal-input
+    />
+  </label>
+  <div class="mt-4 flex flex-wrap gap-2 text-sm group-data-[mode=room]/room:absolute group-data-[mode=room]/room:inset-x-0 group-data-[mode=room]/room:bottom-6 group-data-[mode=room]/room:justify-center">
+    {suggestions.map((command) => (
+      <button
+        type="button"
+        class="cursor-pointer rounded-xs border border-line bg-bg px-4 py-2 text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+        data-run={command}
+      >
+        {command}
+      </button>
+    ))}
+  </div>
+</div>

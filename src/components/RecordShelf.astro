@@ -1,0 +1,20 @@
+---
+import { TUNES } from '@/scripts/play/tunes';
+
+const button =
+  'cursor-pointer rounded-xs border border-line bg-bg px-3 py-2 text-ink hover:text-accent focus-visible:outline-2 focus-visible:outline-accent aria-pressed:border-accent sm:px-4';
+---
+
+<div class="hidden flex-wrap justify-center gap-2 group-data-[activity=record]/room:flex">
+  <button type="button" class={button} data-motor></button>
+  {TUNES.map(({ title, colors }) => (
+    <button type="button" class={button} data-tune>
+      <span
+        class="mr-2 inline-block size-3 rounded-full border-2"
+        style={`background:${colors.ground};border-color:${colors.ring}`}
+        aria-hidden="true"
+      />
+      {title}
+    </button>
+  ))}
+</div>
